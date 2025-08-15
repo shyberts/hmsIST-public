@@ -1,0 +1,214 @@
+#include "util.h"
+
+#include "args.h"
+#include "args_phf2pipe.h"
+#include "readheader.h"
+#include "readphf.h"
+#include "sampling.h"
+#include "writephf.h"
+
+
+int	main( int argc, char* *argv)
+{
+	fftw_quart	*fftw_2D_in = NULL;
+	fftw_oct	*fftw_3D_in = NULL;
+	fftw_hex	*fftw_4D_in = NULL;
+
+	fftw_quart	*fftw_2D_xp = NULL;
+	fftw_quart	*fftw_2D_yp = NULL;
+
+	fftw_oct	*fftw_3D_xp = NULL;
+	fftw_oct	*fftw_3D_yp = NULL;
+	fftw_oct	*fftw_3D_zp = NULL;
+
+	fftw_hex	*fftw_4D_xp = NULL;
+	fftw_hex	*fftw_4D_yp = NULL;
+	fftw_hex	*fftw_4D_zp = NULL;
+	fftw_hex	*fftw_4D_tp = NULL;
+
+	FILE		*in_fp = stdin;
+	FILE		*out_fp = stdout;
+
+	FILE		*out_xp = NULL;
+	FILE		*out_yp = NULL;
+	FILE		*out_zp = NULL;
+	FILE		*out_tp = NULL;
+	int		N, N_iter = 0;
+	int		N_init = 0;
+	int		i;
+
+	float		fdata[512];
+
+	sampling_t	Sampling;
+	sampling_t	*sampling_p = NULL;
+
+	param_t		*Param;
+	arg_t		arg;
+
+
+	Param = (param_t*) malloc( sizeof( param_t ) );
+
+	arg_init( &arg );
+	arg_scan( &arg, argc, argv );
+
+        if ( strcmp( arg.in_name, "" ) ) {
+                if ( (in_fp = fopen( arg.in_name, "r")) == NULL ) {
+                        fprintf( stderr, "Cannot find file %s!\n", arg.in_name );
+                        exit( 1 );
+                }
+        }
+
+        if ( strcmp( arg.out_name, "" ) ) {
+                if ( (out_fp = fopen( arg.out_name, "w")) == NULL ) {
+                        fprintf( stderr, "Cannot write file %s!\n", arg.out_name );
+                        exit( 1 );
+                }
+        }
+
+        if ( strcmp( arg.xp_name, "" ) ) {
+                if ( (out_xp = fopen( arg.xp_name, "w")) == NULL ) {
+                        fprintf( stderr, "Cannot write file %s!\n", arg.xp_name );
+                        exit( 1 );
+                }
+        }
+
+        if ( strcmp( arg.yp_name, "" ) ) {
+                if ( (out_yp = fopen( arg.yp_name, "w")) == NULL ) {
+                        fprintf( stderr, "Cannot write file %s!\n", arg.yp_name );
+                        exit( 1 );
+                }
+        }
+
+        if ( strcmp( arg.zp_name, "" ) ) {
+                if ( (out_zp = fopen( arg.zp_name, "w")) == NULL ) {
+                        fprintf( stderr, "Cannot write file %s!\n", arg.zp_name );
+                        exit( 1 );
+                }
+        }
+
+        if ( strcmp( arg.tp_name, "" ) ) {
+                if ( (out_tp = fopen( arg.tp_name, "w")) == NULL ) {
+                        fprintf( stderr, "Cannot write file %s!\n", arg.tp_name );
+                        exit( 1 );
+                }
+        }
+
+	Param->X_final = arg.X_final;
+	Param->Y_final = arg.Y_final;
+	Param->Z_final = arg.Z_final;
+	Param->T_final = arg.T_final;
+	Param->twoX_final = 2*arg.X_final;
+	Param->twoY_final = 2*arg.Y_final;
+	Param->twoZ_final = 2*arg.Z_final;
+	Param->twoT_final = 2*arg.T_final;
+
+	switch ( arg.dim ) {
+		case 2: Param->N_final = Param->X_final * Param->Y_final;
+			Param->ft_end = 4*Param->N_final;
+			break;
+		case 3: Param->N_final = Param->X_final * Param->Y_final * Param->Z_final;
+			Param->ft_end = 8*Param->N_final;
+			break;
+		case 4: Param->N_final = Param->X_final * Param->Y_final * Param->Z_final * Param->T_final;
+			Param->ft_end = 16*Param->N_final;
+			break;
+	}
+
+	Sampling.obtained.v = (int*) malloc( Param->N_final * sizeof( int ) ); Sampling.obtained.n = 0;
+        Sampling.missing.v = (int*) malloc( Param->N_final * sizeof( int ) ); Sampling.missing.n = 0;
+
+        Sampling.reject.v = (int*) malloc( Param->N_final * sizeof( int ) ); Sampling.reject.n = 0;
+        Sampling.odd_even.v = (int*) malloc( Param->N_final * sizeof( int ) ); Sampling.odd_even.n = 0;
+
+	if ( strcmp( arg.file_name, "" ) ) switch ( arg.dim ) {
+                case 2: read_2D_sampling( &Sampling, Param, &arg ); break;
+                case 3: read_3D_sampling( &Sampling, Param, &arg ); break;
+                case 4: read_4D_sampling( &Sampling, Param, &arg ); break;
+        }
+
+	fread( fdata, sizeof( float ), 512, in_fp );
+
+	if ( arg.user ) {
+		float check = fdata[FDUSER1];
+		if ( check != 0xfe ) {
+			fprintf( stderr, "-user option not set correctly!\n" ); exit(0);
+		}
+		arg.dim = fdata[FDUSER2];
+	        if ( arg.dim < 2 || arg.dim > 3 ) {
+			fprintf( stderr, "-dim cannot be less than 2 or greater than 3!\n" ); exit(0);
+		}
+		arg.X_final = fdata[FDUSER3];
+		arg.Y_final = fdata[FDUSER4];
+		arg.Z_final = fdata[FDUSER5];
+
+	}
+
+        if ( strcmp( arg.file_name, "" ) ) sampling_p = &Sampling;
+
+	switch ( arg.dim ) {
+		case 2: read_phf2phf_2D_header( fdata, &N_init, &N_iter, out_fp, NULL, Param, &arg, sampling_p ); break;
+		case 3: read_phf2phf_3D_header( fdata, &N_init, &N_iter, out_fp, NULL, Param, &arg, sampling_p ); break;
+		case 4: read_phf2phf_4D_header( fdata, &N_init, &N_iter, out_fp, NULL, Param, &arg, sampling_p ); break;
+	}
+
+        if ( strcmp( arg.file_name, "" ) ) if ( Sampling.reject.n ) {
+                N_init = N_init - Sampling.reject.n;
+                Param->fn_end = Param->N_final - N_init;
+                if ( Param->fn_end <= 0 ) {
+                        fprintf( stderr, "Will not work with a final size smaller that initial; from file: %d, desired: %d!\n", N_init, Param->N_final );
+                        exit( 2 );
+                }
+        }
+
+	switch ( arg.dim ) {
+		case 2: fftw_2D_in  = malloc( Param->ft_end * sizeof( fftw_quart ) ); break;
+		case 3: fftw_3D_in  = malloc( Param->ft_end * sizeof( fftw_oct ) ); break;
+		case 4: fftw_4D_in  = malloc( Param->ft_end * sizeof( fftw_hex ) ); break;
+	}
+
+	switch ( arg.dim ) {
+		case 2:	if ( out_xp ) fftw_2D_xp = malloc( N_iter*Param->X_final * sizeof( fftw_quart ) ) ;
+			if ( out_yp ) fftw_2D_yp = malloc( N_iter*Param->Y_final * sizeof( fftw_quart ) ) ;
+			break;
+		case 3:	if ( out_xp ) fftw_3D_xp = malloc( N_iter*Param->X_final * sizeof( fftw_oct ) ) ;
+			if ( out_yp ) fftw_3D_yp = malloc( N_iter*Param->Y_final * sizeof( fftw_oct ) ) ;
+			if ( out_zp ) fftw_3D_zp = malloc( N_iter*Param->Z_final * sizeof( fftw_oct ) ) ;
+			break;
+		case 4:	if ( out_xp ) fftw_4D_xp = malloc( N_iter*Param->X_final * sizeof( fftw_hex ) ) ;
+			if ( out_yp ) fftw_4D_yp = malloc( N_iter*Param->Y_final * sizeof( fftw_hex ) ) ;
+			if ( out_zp ) fftw_4D_zp = malloc( N_iter*Param->Z_final * sizeof( fftw_hex ) ) ;
+			if ( out_tp ) fftw_4D_tp = malloc( N_iter*Param->T_final * sizeof( fftw_hex ) ) ;
+			break;
+	}
+
+	switch ( arg.dim ) {
+		case 2: for ( i = 0 ; i < Param->ft_end ; i++ ) setS_2D( fftw_2D_in[i], 0.0 ); break;
+		case 3: for ( i = 0 ; i < Param->ft_end ; i++ ) setS_3D( fftw_3D_in[i], 0.0 ); break;
+		case 4: for ( i = 0 ; i < Param->ft_end ; i++ ) setS_4D( fftw_4D_in[i], 0.0 ); break;
+	}
+			
+	if ( arg.override_incr ) N_iter = arg.override_incr;
+
+	for ( N = 0 ; N < N_iter ; N++ ) {
+
+		int	x, y, z, t;
+
+		sampling_t *sampling = Sampling.obtained.n == 0 ? NULL : &(Sampling);
+
+		switch ( arg.dim ) {
+			case 2: readPhf( in_fp, (void*) fftw_2D_in, &N_init, Param, arg, sampling ); break;
+			case 3: readPhf( in_fp, (void*) fftw_3D_in, &N_init, Param, arg, sampling ); break;
+			case 4: readPhf( in_fp, (void*) fftw_4D_in, &N_init, Param, arg, sampling ); break;
+		}
+
+		switch ( arg.dim ) {
+			case 2: writePhf( out_fp, (void*) fftw_2D_in, Param, arg, sampling ); break;
+			case 3: writePhf( out_fp, (void*) fftw_3D_in, Param, arg, sampling ); break;
+			case 4: writePhf( out_fp, (void*) fftw_4D_in, Param, arg, sampling ); break;
+		}		
+
+		fflush( NULL );
+	
+	}
+
+}
