@@ -36,6 +36,7 @@ int	main( int argc, char* *argv)
 	int		N, N_iter = 0;
 	int		N_init = 0;
 	int		i;
+	int		dummy_i = 0;
 
 	float		fdata[512];
 
@@ -126,7 +127,7 @@ int	main( int argc, char* *argv)
                 case 4: read_4D_sampling( &Sampling, Param, &arg ); break;
         }
 
-	fread( fdata, sizeof( float ), 512, in_fp );
+	dummy_i = fread( fdata, sizeof( float ), 512, in_fp );
 
 	if ( arg.user ) {
 		float check = fdata[FDUSER1];

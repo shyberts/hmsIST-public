@@ -1,5 +1,5 @@
 
-int	arg_info(arg_t *arg, FILE *fp, exit_t do_exit);
+// int	arg_info(arg_t *arg, FILE *fp, exit_t do_exit);
 
 int	arg_init(arg_t *arg);
 

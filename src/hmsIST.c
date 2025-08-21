@@ -45,6 +45,7 @@ int	main( int argc, char** argv)
 	int		N, N_iter = 0;
 	int		N_init = 0;
 	int		i = 0;
+	int		dummy_i = 0;
 
 	void		*fftw_mats[5] = { NULL, NULL, NULL, NULL, NULL };
 
@@ -221,7 +222,7 @@ fprintf( stderr, "arg.debug = %d, arg.itr = %d\n", arg.debug, arg.itr );
 		}
 	}
 
-	fread( fdata, sizeof( float ), 512, in_fp );
+	dummy_i = fread( fdata, sizeof( float ), 512, in_fp );
 
 	if ( arg.hmsFILE == PHF ) switch ( arg.dim ) {
 		case 1:	read_pipe2pipe_1D_header( fdata, &N_init, &N_iter, out_fp, res_fp, Param, &arg, NULL ); break;

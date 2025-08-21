@@ -57,6 +57,7 @@ int	main( int argc, char** argv)
 
 	int		i, N, N_iter = 0;
 	int		N_init = 0;
+	int		dummy_i = 0;
 
 
 	Param = (param_t*) malloc( sizeof( param_t ) );
@@ -79,7 +80,7 @@ int	main( int argc, char** argv)
 				exit( 1 );
 			}
 		}
-		fprintf( stderr, "prof_fp = %x, arg.prof_name = %s\n", (unsigned int)prof_fp, arg.prof_name );
+//		fprintf( stderr, "prof_fp = %x, arg.prof_name = %s\n", (unsigned int)prof_fp, arg.prof_name );
 
 		if ( strcmp( arg.in_name, "" ) ) {
 			if ( (in_fp = fopen( arg.in_name, "r")) == NULL ) {
@@ -111,8 +112,8 @@ int	main( int argc, char** argv)
 
 	fprintf( stderr, "1\n");
 
-	fread( fdata, sizeof( float ), 512, in_fp );
-	if ( prof_fp ) fread( pdata, sizeof( float ), 512, prof_fp );
+	dummy_i = fread( fdata, sizeof( float ), 512, in_fp );
+	if ( prof_fp ) dummy_i = fread( pdata, sizeof( float ), 512, prof_fp );
  
 	arg.X_final = fdata[FDSIZE];
 
@@ -177,7 +178,7 @@ fprintf( stderr, "SW = %f\n", (float) (Param->Xheader)->sw );
 			if ( prof_fp ) for ( i = 0 ; i < Param->ft_end ; i++ ) fftd_1d_profile[i] = 0.0;
 			break;
 	}
-	fprintf( stderr, "4, prof_fp = %x, fftd_1d_profile = %x\n", (unsigned int)prof_fp, (unsigned int)fftd_1d_profile );
+//	fprintf( stderr, "4, prof_fp = %x, fftd_1d_profile = %x\n", (unsigned int)prof_fp, (unsigned int)fftd_1d_profile );
 	fprintf( stderr, "Param->ft_end = %d ; Param->X_final = %d\n", (int)Param->ft_end, (int)Param->X_final );
 	if ( fftd_1d_profile ) readreal( prof_fp, fftd_1d_profile, Param->X_final );			
 	fprintf( stderr, "4.5\n");

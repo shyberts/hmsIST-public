@@ -76,6 +76,7 @@ int	main( int argc, char** argv)
 	arg_t		arg;
 
 	int		i;
+	int		dummy_i = 0;
 
 	Param = (param_t*) malloc( sizeof( param_t ) );
 
@@ -94,7 +95,7 @@ int	main( int argc, char** argv)
 
 fprintf( stderr, ">%s<, 0x%p\n", arg.in_name, in_fp );
 
-		fread( fdata, sizeof( float ), 512, in_fp );
+		dummy_i = fread( fdata, sizeof( float ), 512, in_fp );
 fprintf( stderr, "point 2\n" );
 
 		read_shape_header( fdata, Param, &arg ); 
