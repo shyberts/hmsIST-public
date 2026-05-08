@@ -1,0 +1,358 @@
+#include "util.h"
+#include "args.h"
+#include "writephf.h"
+
+void	writePhf( FILE *out_fp, void* data_out, param_t* Param, arg_t arg, int coord_choice, sampling_t* Sampling)
+{
+	int	i, n;
+	int	x, y, z, t;
+	int	q, nr = 0;
+
+	switch ( arg.dim ) {
+		case 1: {
+			fftw_complex	*fftw_out = (fftw_complex*) data_out;
+
+			static	float	*stream_r = NULL;
+			static	float	*stream_i = NULL;;
+			if ( !stream_r ) stream_r = (float*) malloc( Param->X_final * sizeof(float) );
+			if ( !stream_i ) stream_i = (float*) malloc( Param->X_final * sizeof(float) );
+fprintf( stderr, "writePhf #1\n" );
+
+			if ( Sampling ) {
+				i = 0;
+fprintf( stderr, "writePhf #2\n" );
+                                for ( q = 0 ; q <Sampling->obtained.n ; q++ ) {
+                                        int     eq = Sampling->obtained.v[q];
+                                        if ( nr < Sampling->reject.n && Sampling->reject.v[nr] == q ) {
+                                                nr += 1;
+                                        }
+                                        else {
+						stream_r[i] = arg.def * fftw_out[eq][0];
+						stream_i[i] = arg.def * fftw_out[eq][1];
+
+						i += 1;
+                                        }
+				}
+fprintf( stderr, "writePhf #3\n" );
+
+				n = fwrite( stream_r, sizeof( float ), (Sampling->obtained.n-Sampling->reject.n), out_fp );
+				if ( n != (Sampling->obtained.n-Sampling->reject.n) ) fprintf( stderr, "output error!\n" );
+				n = fwrite( stream_i, sizeof( float ), (Sampling->obtained.n-Sampling->reject.n), out_fp );
+				if ( n != (Sampling->obtained.n-Sampling->reject.n) ) fprintf( stderr, "output error!\n" );
+fprintf( stderr, "writePhf #4\n" );
+
+			}
+			else {
+			
+				for ( i = 0 ; i < Param->X_final ; i++ ) {
+					stream_r[i] = arg.def * fftw_out[i][0];
+					stream_i[i] = arg.def * fftw_out[i][1];
+				}
+
+				stream_r[0] /= arg.X_correct;
+				stream_i[0] /= arg.X_correct;
+
+				n = fwrite( stream_r, sizeof( float ), Param->X_final, out_fp );
+				if ( n != Param->X_final ) fprintf( stderr, "output error!\n" );
+				n = fwrite( stream_i, sizeof( float ), Param->X_final, out_fp );
+				if ( n != Param->X_final ) fprintf( stderr, "output error!\n" );
+
+			}
+
+		} break;
+		case 2:	{
+			fftw_quart	*fftw_2D_out = (fftw_quart*) data_out;
+
+			float	quart[4];
+
+			for ( y = 0 ; y < Param->Y_final ; y++ ) {
+				long 	c =  coord_choice == 1 ? coord2( 0, 0, y, 0, Param ) : coord2( 0, 0, y, 0, Param );
+				fftw_2D_out[c][0][0] /= arg.X_correct;
+				fftw_2D_out[c][0][1] /= arg.X_correct;
+				fftw_2D_out[c][1][0] /= arg.X_correct;
+				fftw_2D_out[c][1][1] /= arg.X_correct;
+			}
+
+			for ( x = 0 ; x < Param->X_final ; x++ ) {
+				long 	c =  coord_choice == 1 ? coord2( 0, 0, 0, x, Param ) : coord2( 0, 0, 0, x, Param );
+				fftw_2D_out[c][0][0] /= arg.Y_correct;
+				fftw_2D_out[c][0][1] /= arg.Y_correct;
+				fftw_2D_out[c][1][0] /= arg.Y_correct;
+				fftw_2D_out[c][1][1] /= arg.Y_correct;
+			}
+
+			if ( Sampling ) {
+                                for ( q = 0 ; q <Sampling->obtained.n ; q++ ) {
+                                        int     eq = Sampling->obtained.v[q];
+                                        float   quart[4];
+                                        if ( nr < Sampling->reject.n && Sampling->reject.v[nr] == q ) {
+                                                nr += 1;
+                                        }
+                                        else {
+                                                quart[0] = arg.def * fftw_2D_out[eq][0][0];
+                                                quart[1] = arg.def * fftw_2D_out[eq][0][1];
+                                                quart[2] = arg.def * fftw_2D_out[eq][1][0];
+                                                quart[3] = arg.def * fftw_2D_out[eq][1][1];
+
+                                                n = fwrite( quart, sizeof( float ), 4, out_fp );
+						if ( n != 4 ) fprintf( stderr, "output error!\n" );
+                                        }
+                                }
+			}
+			else /* Standard */ {
+				for ( y = 0 ; y < Param->Y_final ; y++ ) {
+					for ( x = 0 ; x < Param->X_final ; x++ ) {
+						long 	c =  coord_choice == 1 ? coord2( 0, 0, y, x, Param ) : coord2( 0, 0, y, x, Param );
+						quart[0] = arg.def * fftw_2D_out[c][0][0];
+						quart[1] = arg.def * fftw_2D_out[c][0][1];
+						quart[2] = arg.def * fftw_2D_out[c][1][0];
+						quart[3] = arg.def * fftw_2D_out[c][1][1];
+
+						n = fwrite( quart, sizeof( float ), 4, out_fp );
+						if ( n != 4 ) fprintf( stderr, "output error!\n" );
+					}
+				}
+			}
+
+		} break;
+
+		case 3: {
+			fftw_oct	*fftw_3D_out = (fftw_oct*) data_out;
+
+			float	oct[8];
+
+#if(0)
+			for ( z = 0 ; z < Param->Z_final ; z++ ) {
+				for ( y = 0 ; y < Param->Y_final ; y++ ) {
+					long 	c =  coord_choice == 1 ? coord2( 0, z, y, 0, Param ) : coord2( 0, z, y, 0, Param );
+					fftw_3D_out[c][0][0][0] /= arg.X_correct;
+					fftw_3D_out[c][0][0][1] /= arg.X_correct;
+					fftw_3D_out[c][0][1][0] /= arg.X_correct;
+					fftw_3D_out[c][0][1][1] /= arg.X_correct;
+					fftw_3D_out[c][1][0][0] /= arg.X_correct;
+					fftw_3D_out[c][1][0][1] /= arg.X_correct;
+					fftw_3D_out[c][1][1][0] /= arg.X_correct;
+					fftw_3D_out[c][1][1][1] /= arg.X_correct;
+				}
+			}
+
+			for ( z = 0 ; z < Param->Z_final ; z++ ) {
+				for ( x = 0 ; x < Param->X_final ; x++ ) {
+					long 	c =  coord_choice == 1 ? coord2( 0, z, 0, x, Param ) : coord2( 0, z, 0, x, Param );
+					fftw_3D_out[c][0][0][0] /= arg.Y_correct;
+					fftw_3D_out[c][0][0][1] /= arg.Y_correct;
+					fftw_3D_out[c][0][1][0] /= arg.Y_correct;
+					fftw_3D_out[c][0][1][1] /= arg.Y_correct;
+					fftw_3D_out[c][1][0][0] /= arg.Y_correct;
+					fftw_3D_out[c][1][0][1] /= arg.Y_correct;
+					fftw_3D_out[c][1][1][0] /= arg.Y_correct;
+					fftw_3D_out[c][1][1][1] /= arg.Y_correct;
+				}
+			}
+
+			for ( x = 0 ; x < Param->X_final ; x++ ) {
+				for ( y = 0 ; y < Param->Y_final ; y++ ) {
+					long 	c =  coord_choice == 1 ? coord2( 0, 0, y, x, Param ) : coord2( 0, 0, y, x, Param );
+					fftw_3D_out[c][0][0][0] /= arg.Z_correct;
+					fftw_3D_out[c][0][0][1] /= arg.Z_correct;
+					fftw_3D_out[c][0][1][0] /= arg.Z_correct;
+					fftw_3D_out[c][0][1][1] /= arg.Z_correct;
+					fftw_3D_out[c][1][0][0] /= arg.Z_correct;
+					fftw_3D_out[c][1][0][1] /= arg.Z_correct;
+					fftw_3D_out[c][1][1][0] /= arg.Z_correct;
+					fftw_3D_out[c][1][1][1] /= arg.Z_correct;
+				}
+			}
+#endif
+
+                        if ( Sampling ) {
+			       for ( q = 0 ; q <Sampling->obtained.n ; q++ ) {
+                                        int     eq = Sampling->obtained.v[q];
+                                        if ( nr < Sampling->reject.n && Sampling->reject.v[nr] == q ) {
+                                                nr += 1;
+                                        }
+                                        else {
+                                                oct[0] =  arg.def * fftw_3D_out[eq][0][0][0];
+                                                oct[1] =  arg.def * fftw_3D_out[eq][0][0][1];
+                                                oct[2] =  arg.def * fftw_3D_out[eq][0][1][0];
+                                                oct[3] =  arg.def * fftw_3D_out[eq][0][1][1];
+                                                oct[4] =  arg.def * fftw_3D_out[eq][1][0][0];
+                                                oct[5] =  arg.def * fftw_3D_out[eq][1][0][1];
+                                                oct[6] =  arg.def * fftw_3D_out[eq][1][1][0];
+                                                oct[7] =  arg.def * fftw_3D_out[eq][1][1][1];
+
+                                                n = fwrite( oct, sizeof( float ), 8, out_fp );
+                                                if ( n != 8 ) fprintf( stderr, "output error!\n" );
+                               		}
+                        	}
+			}
+			else /* Standard */ {
+				for ( z = 0 ; z < Param->Z_final ; z++ ) {
+					for ( y = 0 ; y < Param->Y_final ; y++ ) {
+						for ( x = 0 ; x < Param->X_final ; x++ ) {
+					long 	c =  coord_choice == 1 ? coord2( 0, z, y, x, Param ) : coord2( 0, z, z, x, Param );
+
+					oct[0] = arg.def * fftw_3D_out[c][0][0][0];
+					oct[1] = arg.def * fftw_3D_out[c][0][0][1];
+					oct[2] = arg.def * fftw_3D_out[c][0][1][0];
+					oct[3] = arg.def * fftw_3D_out[c][0][1][1];
+					oct[4] = arg.def * fftw_3D_out[c][1][0][0];
+					oct[5] = arg.def * fftw_3D_out[c][1][0][1];
+					oct[6] = arg.def * fftw_3D_out[c][1][1][0];
+					oct[7] = arg.def * fftw_3D_out[c][1][1][1];
+	
+							n = fwrite( oct, sizeof( float ), 8, out_fp );
+							if ( n != 8 ) fprintf( stderr, "output error!\n" );
+					
+						}
+					}
+				}
+			}
+
+		} break;
+
+		case 4: {
+			fftw_hex	*fftw_4D_out = (fftw_hex*) data_out;
+
+			float	hex[16];
+			
+#if(0)
+			for ( t = 0 ; t < Param->T_final ; t++ ) {
+				for ( z = 0 ; z < Param->Z_final ; z++ ) {
+					for ( y = 0 ; y < Param->Y_final ; y++ ) {
+					long 	c =  coord_choice == 1 ? coord2( 0, z, y, x, Param ) : coord2( 0, z, z, x, Param );
+						fftw_4D_out[c][0][0][0][0] /= arg.X_correct; fftw_4D_out[c][0][0][0][1] /= arg.X_correct;
+						fftw_4D_out[c][0][0][1][0] /= arg.X_correct; fftw_4D_out[c][0][0][1][1] /= arg.X_correct;
+						fftw_4D_out[c][0][1][0][0] /= arg.X_correct; fftw_4D_out[c][0][1][0][1] /= arg.X_correct;
+						fftw_4D_out[c][0][1][1][0] /= arg.X_correct; fftw_4D_out[c][0][1][1][1] /= arg.X_correct;
+						fftw_4D_out[c][1][0][0][0] /= arg.X_correct; fftw_4D_out[c][1][0][0][1] /= arg.X_correct;
+						fftw_4D_out[c][1][0][1][0] /= arg.X_correct; fftw_4D_out[c][1][0][1][1] /= arg.X_correct;
+						fftw_4D_out[c][1][1][0][0] /= arg.X_correct; fftw_4D_out[c][1][1][0][1] /= arg.X_correct;
+						fftw_4D_out[c][1][1][1][0] /= arg.X_correct; fftw_4D_out[c][1][1][1][1] /= arg.X_correct;
+					}
+				}
+			}
+
+			for ( t = 0 ; t < Param->T_final ; t++ ) {
+				for ( z = 0 ; z < Param->Z_final ; z++ ) {
+					for ( x = 0 ; x < Param->X_final ; x++ ) {
+					long 	c =  coord_choice == 1 ? coord2( 0, z, y, x, Param ) : coord2( 0, z, z, x, Param );
+						fftw_4D_out[c][0][0][0][0] /= arg.Y_correct; fftw_4D_out[c][0][0][0][1] /= arg.Y_correct;
+						fftw_4D_out[c][0][0][1][0] /= arg.Y_correct; fftw_4D_out[c][0][0][1][1] /= arg.Y_correct;
+						fftw_4D_out[c][0][1][0][0] /= arg.Y_correct; fftw_4D_out[c][0][1][0][1] /= arg.Y_correct;
+						fftw_4D_out[c][0][1][1][0] /= arg.Y_correct; fftw_4D_out[c][0][1][1][1] /= arg.Y_correct;
+						fftw_4D_out[c][1][0][0][0] /= arg.Y_correct; fftw_4D_out[c][1][0][0][1] /= arg.Y_correct;
+						fftw_4D_out[c][1][0][1][0] /= arg.Y_correct; fftw_4D_out[c][1][0][1][1] /= arg.Y_correct;
+						fftw_4D_out[c][1][1][0][0] /= arg.Y_correct; fftw_4D_out[c][1][1][0][1] /= arg.Y_correct;
+						fftw_4D_out[c][1][1][1][0] /= arg.Y_correct; fftw_4D_out[c][1][1][1][1] /= arg.Y_correct;
+					}
+				}
+			}
+
+			for ( t = 0 ; t < Param->T_final ; t++ ) {
+				for ( y = 0 ; y < Param->Y_final ; y++ ) {
+					for ( x = 0 ; x < Param->X_final ; x++ ) {
+					long 	c =  coord_choice == 1 ? coord2( 0, z, y, x, Param ) : coord2( 0, z, z, x, Param );
+						fftw_4D_out[c][0][0][0][0] /= arg.Z_correct; fftw_4D_out[c][0][0][0][1] /= arg.Z_correct;
+						fftw_4D_out[c][0][0][1][0] /= arg.Z_correct; fftw_4D_out[c][0][0][1][1] /= arg.Z_correct;
+						fftw_4D_out[c][0][1][0][0] /= arg.Z_correct; fftw_4D_out[c][0][1][0][1] /= arg.Z_correct;
+						fftw_4D_out[c][0][1][1][0] /= arg.Z_correct; fftw_4D_out[c][0][1][1][1] /= arg.Z_correct;
+						fftw_4D_out[c][1][0][0][0] /= arg.Z_correct; fftw_4D_out[c][1][0][0][1] /= arg.Z_correct;
+						fftw_4D_out[c][1][0][1][0] /= arg.Z_correct; fftw_4D_out[c][1][0][1][1] /= arg.Z_correct;
+						fftw_4D_out[c][1][1][0][0] /= arg.Z_correct; fftw_4D_out[c][1][1][0][1] /= arg.Z_correct;
+						fftw_4D_out[c][1][1][1][0] /= arg.Z_correct; fftw_4D_out[c][1][1][1][1] /= arg.Z_correct;
+					}
+				}
+			}
+
+			for ( z = 0 ; z < Param->Z_final ; z++ ) {
+				for ( y = 0 ; y < Param->Y_final ; y++ ) {
+					for ( x = 0 ; x < Param->X_final ; x++ ) {
+					long 	c =  coord_choice == 1 ? coord2( 0, z, y, x, Param ) : coord2( 0, z, z, x, Param );
+						fftw_4D_out[c][0][0][0][0] /= arg.T_correct; fftw_4D_out[c][0][0][0][1] /= arg.T_correct;
+						fftw_4D_out[c][0][0][1][0] /= arg.T_correct; fftw_4D_out[c][0][0][1][1] /= arg.T_correct;
+						fftw_4D_out[c][0][1][0][0] /= arg.T_correct; fftw_4D_out[c][0][1][0][1] /= arg.T_correct;
+						fftw_4D_out[c][0][1][1][0] /= arg.T_correct; fftw_4D_out[c][0][1][1][1] /= arg.T_correct;
+						fftw_4D_out[c][1][0][0][0] /= arg.T_correct; fftw_4D_out[c][1][0][0][1] /= arg.T_correct;
+						fftw_4D_out[c][1][0][1][0] /= arg.T_correct; fftw_4D_out[c][1][0][1][1] /= arg.T_correct;
+						fftw_4D_out[c][1][1][0][0] /= arg.T_correct; fftw_4D_out[c][1][1][0][1] /= arg.T_correct;
+						fftw_4D_out[c][1][1][1][0] /= arg.T_correct; fftw_4D_out[c][1][1][1][1] /= arg.T_correct;
+						}
+				}
+			}
+#endif
+
+
+                        if ( Sampling ) {
+			       for ( q = 0 ; q <Sampling->obtained.n ; q++ ) {
+                                        long     eq = Sampling->obtained.v[q];
+                                        if ( nr < Sampling->reject.n && Sampling->reject.v[nr] == q ) {
+                                                nr += 1;
+                                        }
+                                        else {
+						fprintf( stderr,"c = %ld data_out = %lf\n", eq, fftw_4D_out[eq][0][0][0][0] );
+
+						hex[0] = (float) fftw_4D_out[eq][0][0][0][0];
+						hex[1] = (float) fftw_4D_out[eq][0][0][0][1];
+						hex[2] = (float) fftw_4D_out[eq][0][0][1][0];
+						hex[3] = (float) fftw_4D_out[eq][0][0][1][1];
+						hex[4] = (float) fftw_4D_out[eq][0][1][0][0];
+						hex[5] = (float) fftw_4D_out[eq][0][1][0][1];
+						hex[6] = (float) fftw_4D_out[eq][0][1][1][0];
+						hex[7] = (float) fftw_4D_out[eq][0][1][1][1];
+						hex[8] = (float) fftw_4D_out[eq][1][0][0][0];
+						hex[9] = (float) fftw_4D_out[eq][1][0][0][1];
+						hex[10] = (float) fftw_4D_out[eq][1][0][1][0];
+						hex[11] = (float) fftw_4D_out[eq][1][0][1][1];
+						hex[12] = (float) fftw_4D_out[eq][1][1][0][0];
+						hex[13] = (float) fftw_4D_out[eq][1][1][0][1];
+						hex[14] = (float) fftw_4D_out[eq][1][1][1][0];
+						hex[15] = (float) fftw_4D_out[eq][1][1][1][1];
+
+                                                n = fwrite( hex, sizeof( float ), 16, out_fp );
+                                                if ( n != 16 ) fprintf( stderr, "output error!\n" );
+                               		}
+                        	}
+			}
+			else /* Standard */ {
+				int old_c = -1;
+				for ( t = 0 ; t < Param->T_final ; t++ ) {
+					for ( z = 0 ; z < Param->Z_final ; z++ ) {
+						for ( y = 0 ; y < Param->Y_final ; y++ ) {
+							for ( x = 0 ; x < Param->X_final ; x++ ) {
+					long 	c =  coord_choice == 1 ? coord2( t, z, y, x, Param ) : coord2( t, z, z, x, Param );
+
+								hex[0] = arg.def * fftw_4D_out[c][0][0][0][0]; 
+								hex[1] = arg.def * fftw_4D_out[c][0][0][0][1];
+								hex[2] = arg.def * fftw_4D_out[c][0][0][1][0];
+								hex[3] = arg.def * fftw_4D_out[c][0][0][1][1];
+								hex[4] = arg.def * fftw_4D_out[c][0][1][0][0];
+								hex[5] = arg.def * fftw_4D_out[c][0][1][0][1];
+								hex[6] = arg.def * fftw_4D_out[c][0][1][1][0];
+								hex[7] = arg.def * fftw_4D_out[c][0][1][1][1];
+								hex[8] = arg.def * fftw_4D_out[c][1][0][0][0];
+								hex[9] = arg.def * fftw_4D_out[c][1][0][0][1];
+								hex[10] = arg.def * fftw_4D_out[c][1][0][1][0];
+								hex[11] = arg.def * fftw_4D_out[c][1][0][1][1];
+								hex[12] = arg.def * fftw_4D_out[c][1][1][0][0];
+								hex[13] = arg.def * fftw_4D_out[c][1][1][0][1];
+								hex[14] = arg.def * fftw_4D_out[c][1][1][1][0];
+								hex[15] = arg.def * fftw_4D_out[c][1][1][1][1];
+
+								n = fwrite( hex, sizeof( float ), 16, out_fp );
+								if ( n != 16 ) fprintf( stderr, "output error!\n" );
+							}
+//							for ( x = 0 ; x < Param->X_final ; x++ ) 
+						}
+//						for ( y = 0 ; y < Param->Y_final ; y++ )
+					}
+//					for ( z = 0 ; z < Param->Z_final ; z++ ) 
+				}
+//				for ( t = 0 ; t < Param->T_final ; t++ ) 
+			}
+//			else /* Standard */ 
+		} break;
+		fflush( NULL );
+	}		
+
+}

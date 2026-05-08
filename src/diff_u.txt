@@ -1,0 +1,185 @@
+33,71d32
+< int	coord1( int t, int z, int y, int x, param_t *p )
+< {
+< 	return( (((t)*p->Z_final + z)*p->Y_final + y)*p->X_final + x );
+< } 
+< 
+< int	xloc1( int d, param_t *p )
+< {
+< 	return( d % p->X_final );
+< }
+< 
+< int	yloc1( int d, param_t *p )
+< {
+< 	int	v = d / p->X_final;
+< 	return( v % p->Y_final );
+< }
+< 
+< int	zloc1( int d, param_t *p )
+< {
+< 	int	v = d / p->X_final;
+< 	int	u = v / p->Y_final;
+< 	return( u % p->Z_final );
+< }
+< 
+< int	tloc1( int d, param_t *p )
+< {
+< 	int	v = d / p->X_final;
+< 	int	u = v / p->Y_final;
+< 	int	w = u / p->Z_final;
+< 	return( w % p->T_final );
+< }
+< 
+< int	uloc1( int d, param_t *p )
+< {
+< 	int	v = d / p->X_final;
+< 	int	u = v / p->Y_final;
+< 	int	w = u / p->Z_final;
+< 	int	x = w / p->Z_final;
+< 	return( x % p->U_final );
+< }
+77,86d37
+< long	coord1_32( int u, int t, int z, int y, int x, param_t *p )
+< {
+< 	return( ((((u)*p->T_final + t)*p->Z_final + z)*p->Y_final + y)*p->X_final + x );
+< } 
+< 
+< long	coord2_32( int u, int t, int z, int y, int x, param_t *p )
+< {
+< 	return( ((((u)*p->twoT_final + t)*p->twoZ_final + z)*p->twoY_final + y)*p->twoX_final + x );
+< } 
+< 
+113,121d63
+< int	uloc2( int d, param_t *p )
+< {
+< 	int	v = d / p->twoX_final;
+< 	int	u = v / p->twoY_final;
+< 	int	w = u / p->twoZ_final;
+< 	int	x = w / p->twoT_final;
+< 	return( x % p->twoU_final );
+< }
+< 
+133a76,81
+> void	addcnj_1D( fftw_complex a, fftw_complex b )
+> {
+> 	b[0] += a[0];
+> 	b[1] -= a[1];
+> }
+> 
+175,210d122
+< void	set_5D( fftw_b32 a, fftw_b32 b )
+< {
+< 	b[0][0][0][0][0] = a[0][0][0][0][0];
+< 	b[1][0][0][0][0] = a[1][0][0][0][0];
+< 	b[0][1][0][0][0] = a[0][1][0][0][0];
+< 	b[1][1][0][0][0] = a[1][1][0][0][0];
+< 	b[0][0][1][0][0] = a[0][0][1][0][0];
+< 	b[1][0][1][0][0] = a[1][0][1][0][0];
+< 	b[0][1][1][0][0] = a[0][1][1][0][0];
+< 	b[1][1][1][0][0] = a[1][1][1][0][0];
+< 	b[0][0][0][1][0] = a[0][0][0][1][0];
+< 	b[1][0][0][1][0] = a[1][0][0][1][0];
+< 	b[0][1][0][1][0] = a[0][1][0][1][0];
+< 	b[1][1][0][1][0] = a[1][1][0][1][0];
+< 	b[0][0][1][1][0] = a[0][0][1][1][0];
+< 	b[1][0][1][1][0] = a[1][0][1][1][0];
+< 	b[0][1][1][1][0] = a[0][1][1][1][0];
+< 	b[1][1][1][1][0] = a[1][1][1][1][0];
+< 	b[0][0][0][0][1] = a[0][0][0][0][1];
+< 	b[1][0][0][0][1] = a[1][0][0][0][1];
+< 	b[0][1][0][0][1] = a[0][1][0][0][1];
+< 	b[1][1][0][0][1] = a[1][1][0][0][1];
+< 	b[0][0][1][0][1] = a[0][0][1][0][1];
+< 	b[1][0][1][0][1] = a[1][0][1][0][1];
+< 	b[0][1][1][0][1] = a[0][1][1][0][1];
+< 	b[1][1][1][0][1] = a[1][1][1][0][1];
+< 	b[0][0][0][1][1] = a[0][0][0][1][1];
+< 	b[1][0][0][1][1] = a[1][0][0][1][1];
+< 	b[0][1][0][1][1] = a[0][1][0][1][1];
+< 	b[1][1][0][1][1] = a[1][1][0][1][1];
+< 	b[0][0][1][1][1] = a[0][0][1][1][1];
+< 	b[1][0][1][1][1] = a[1][0][1][1][1];
+< 	b[0][1][1][1][1] = a[0][1][1][1][1];
+< 	b[1][1][1][1][1] = a[1][1][1][1][1];
+< }
+< 
+241,252d152
+< void	setS_5D( fftw_b32 b, double v )
+< {
+< 	b[0][0][0][0][0] = v; b[1][0][0][0][0] = v; b[0][1][0][0][0] = v; b[1][1][0][0][0] = v;
+< 	b[0][0][1][0][0] = v; b[1][0][1][0][0] = v; b[0][1][1][0][0] = v; b[1][1][1][0][0] = v;
+< 	b[0][0][0][1][0] = v; b[1][0][0][1][0] = v; b[0][1][0][1][0] = v; b[1][1][0][1][0] = v;
+< 	b[0][0][1][1][0] = v; b[1][0][1][1][0] = v; b[0][1][1][1][0] = v; b[1][1][1][1][0] = v;
+< 	b[0][0][0][0][1] = v; b[1][0][0][0][1] = v; b[0][1][0][0][1] = v; b[1][1][0][0][1] = v;
+< 	b[0][0][1][0][1] = v; b[1][0][1][0][1] = v; b[0][1][1][0][1] = v; b[1][1][1][0][1] = v;
+< 	b[0][0][0][1][1] = v; b[1][0][0][1][1] = v; b[0][1][0][1][1] = v; b[1][1][0][1][1] = v;
+< 	b[0][0][1][1][1] = v; b[1][0][1][1][1] = v; b[0][1][1][1][1] = v; b[1][1][1][1][1] = v;
+< }
+< 
+313,322c213
+< void	multVS_1D( fftw_complex* a, double v, param_t *p )
+< {
+< 	int	i;
+< 	for ( i = 0 ; i < p->ft_end ; i++ ) {
+< 		a[i][0] *= v;
+< 		a[i][1] *= v;
+< 	}
+< }
+<   
+< void	subV_1D( fftw_complex* a, fftw_complex* b, param_t *p )
+---
+> void	sub_1D( fftw_complex* a, fftw_complex* b, param_t *p )
+331,332c222,223
+<   
+< void	subV_2D( fftw_quart* a, fftw_quart* b, param_t *p )
+---
+> 
+> void	sub_2D( fftw_quart* a, fftw_quart* b, param_t *p )
+345c236
+< void	subV_3D( fftw_oct* a, fftw_oct* b, param_t *p )
+---
+> void	sub_3D( fftw_oct* a, fftw_oct* b, param_t *p )
+361c252
+< void	subV_4D( fftw_hex* a, fftw_hex* b, param_t *p )
+---
+> void	sub_4D( fftw_hex* a, fftw_hex* b, param_t *p )
+385c276
+< void	addV_1D( fftw_complex* a, fftw_complex* b, param_t *p )
+---
+> void	add_1D( fftw_complex* a, fftw_complex* b, param_t *p )
+395c286
+< void	addV_2D( fftw_quart* a, fftw_quart* b, param_t *p )
+---
+> void	add_2D( fftw_quart* a, fftw_quart* b, param_t *p )
+407c298
+< void	addV_3D( fftw_oct* a, fftw_oct* b, param_t *p )
+---
+> void	add_3D( fftw_oct* a, fftw_oct* b, param_t *p )
+423c314
+< void	addV_4D( fftw_hex* a, fftw_hex* b, param_t *p )
+---
+> void	add_4D( fftw_hex* a, fftw_hex* b, param_t *p )
+445,467d335
+< }
+< 
+< int get_line(char *buffer, size_t buflen, FILE *fp)
+< {
+< 	char *end = buffer + buflen - 1; /* Allow space for null terminator */
+< 	char *dst = buffer;
+< 	int c;
+< 
+< 	while ((c = getc(fp)) != EOF && c != '\n' && dst < end) *dst++ = c;
+< 	*dst = '\0';
+< 
+< 	return((c == EOF && dst == buffer) ? EOF : dst - buffer);
+< }
+< 
+< int put_line(char *buffer, size_t buflen, FILE *fp)
+< {
+< 	char *end = buffer + buflen - 1; /* Allow space for null terminator */
+< 	char *dst = buffer;
+< 	int c;
+< 
+< 	c = fprintf( fp, "%s\n", buffer );
+< 		
+< 	return(c);

@@ -1,0 +1,197 @@
+2,12d1
+< #include "args.h"
+< #include "readpipe.h"
+< 
+< void     readreal( FILE* in_fp, float* stream_r,  int N )
+< {
+< 
+<         int     n;
+< 	float	max = -1000, min = 1000;
+< 
+< 	n = fread( stream_r, sizeof( float ), N, in_fp );
+< 	if ( n != N ) fprintf( stderr, "input error!\n" );
+14,25c3
+< 	for ( n = 0 ; n < N ; n += 1 ) {
+< 		if ( stream_r[n] < min ) min = stream_r[n];
+< 		if ( stream_r[n] > max ) max = stream_r[n];
+< 		fprintf( stderr, "n = %d, N = %d, stream_r[n] = %f, min = %f, max = %f\n", n, N, stream_r[n], min, max );
+< 	}
+< 	if ( -min > max ) max = -min;
+< 
+< 	for ( n = 0 ; n < N ; n += 1 ) {
+< 		stream_r[n] /= max;
+< 		fprintf( stderr, "n = %d, N = %d, stream_r[n] = %f, min = %f, max = %f\n", n, N, stream_r[n], min, max );
+< 	}
+< }
+---
+> #include "args.h"
+27c5
+< void     readfile( FILE* in_fp, float* stream_r, float* stream_i,  int N )
+---
+> void     readfile( FILE* in_fp, float* stream_r, float* stream_i, int N )
+41c19
+< void    readPipe( FILE *in_fp, void* data_in, param_t* Param, int coord_choice, arg_t arg )
+---
+> void    readPipe( FILE *in_fp, void* data_in, param_t* Param, arg_t arg )
+43c21
+<         int     x, y, z, t, u;
+---
+>         int     x, y, z, t;
+57,58d34
+< if (arg.debug) fprintf( stderr, "readPipe, Param->X_final = %d\n", Param->X_final );
+< 
+62,64c38,40
+< 				fftw_in[x][0] = stream_r[x];
+< 				fftw_in[x][1] = stream_i[x];
+< if (arg.debug) fprintf(stderr, "readPipe %d %f %f\n", x, stream_r[x], stream_i[x] );
+---
+> 				int	c = coord2( 0, 0, 0, x, Param );
+> 				fftw_in[c][0] = stream_r[x];
+> 				fftw_in[c][1] = stream_i[x];
+73d48
+< 				fprintf( stderr, "Y: %d/%d\n", y, Param->Y_final );
+77c52
+< 					long	c = coord_choice == 1 ? coord1( 0, 0, y, x, Param ) :coord2( 0, 0, y, x, Param );
+---
+> 					int	c = coord2( 0, 0, y, x, Param );
+85c60
+< 					long	c = coord_choice == 1 ? coord1( 0, 0, y, x, Param ) :coord2( 0, 0, y, x, Param );
+---
+> 					int	c = coord2( 0, 0, y, x, Param );
+101c76
+< 						long	c = coord_choice == 1 ? coord2( 0, z, y, x, Param ):coord2( 0, z, y, x, Param );
+---
+> 						int	c = coord2( 0, z, y, x, Param );
+109c84
+< 						long	c = coord_choice == 1 ? coord2( 0, z, y, x, Param ):coord2( 0, z, y, x, Param );
+---
+> 						int	c = coord2( 0, z, y, x, Param );
+120c95
+< 						long	c = coord_choice == 1 ? coord2( 0, z, y, x, Param ):coord2( 0, z, y, x, Param );
+---
+> 						int	c = coord2( 0, z, y, x, Param );
+128c103
+< 						long	c = coord_choice == 1 ? coord2( 0, z, y, x, Param ):coord2( 0, z, y, x, Param );
+---
+> 						int	c = coord2( 0, z, y, x, Param );
+138c113
+< fprintf ( stderr, "T_final = %d, Z_final = %d, Y_final = %d, X_final = %d\n", Param->T_final, Param->Z_final, Param->Y_final, Param->X_final );
+---
+> 
+146c121
+< 							long	c = coord_choice == 1 ? coord1( t, z, y, x, Param ) : coord2( t, z, y, x, Param );
+---
+> 							int	c = coord2( t, z, y, x, Param );
+154c129
+< 							long	c = coord_choice == 1 ? coord1( t, z, y, x, Param ) : coord2( t, z, y, x, Param );
+---
+> 							int	c = coord2( t, z, y, x, Param );
+165c140
+< 							long	c = coord_choice == 1 ? coord1( t, z, y, x, Param ) : coord2( t, z, y, x, Param );
+---
+> 							int	c = coord2( t, z, y, x, Param );
+173c148
+< 							long	c = coord_choice == 1 ? coord1( t, z, y, x, Param ) : coord2( t, z, y, x, Param );
+---
+> 							int	c = coord2( t, z, y, x, Param );
+186c161
+< 							long	c = coord_choice == 1 ? coord1( t, z, y, x, Param ) : coord2( t, z, y, x, Param );
+---
+> 							int	c = coord2( t, z, y, x, Param );
+194c169
+< 							long	c = coord_choice == 1 ? coord1( t, z, y, x, Param ) : coord2( t, z, y, x, Param );
+---
+> 							int	c = coord2( t, z, y, x, Param );
+205c180
+< 							long	c = coord_choice == 1 ? coord1( t, z, y, x, Param ) : coord2( t, z, y, x, Param );
+---
+> 							int	c = coord2( t, z, y, x, Param );
+213c188
+< 							long	c = coord_choice == 1 ? coord1( t, z, y, x, Param ) : coord2( t, z, y, x, Param );
+---
+> 							int	c = coord2( t, z, y, x, Param );
+222,238d196
+< 		case 5: {
+< 			fftw_b32    *fftw_5D_in = (fftw_b32*) data_in;
+< if (arg.debug ) fprintf( stderr, "Enter readPipe 5D\n" );
+< 
+< 	int c;
+< 	static  float   *stream_r = NULL, *stream_i = NULL;
+< 
+< 	if ( !stream_r ) stream_r = (float*) malloc( Param->X_final * sizeof(float) );
+< 	if ( !stream_i ) stream_i = (float*) malloc( Param->X_final * sizeof(float) );
+< 
+< #define	READ_5D( A, B ) \
+< 	readfile( in_fp, stream_r, stream_i, Param->X_final ); \
+< 	for ( x = 0 ; x < Param->X_final; x++ ) { \
+< 	long	c = coord_choice == 1 ? coord1_32( u, t, z, y, x, Param ) : coord2_32( u, t, z, y, x, Param ); \
+<  \
+< 		A = stream_r[x]; \
+< 		B = stream_i[x]; \
+241,304d198
+< 
+< 	fprintf(stderr, " Param->X_final : %d\n", Param->X_final);
+<         fprintf(stderr, " Param->Y_final : %d\n", Param->Y_final);
+<         fprintf(stderr, " Param->Z_final : %d\n", Param->Z_final);
+<         fprintf(stderr, " Param->T_final : %d\n", Param->T_final);
+<         fprintf(stderr, " Param->U_final : %d\n", Param->U_final);
+< 
+< fprintf( stderr, "fftw_5D_in %x\n", fftw_5D_in );
+< 
+< 		for ( u = 0 ; u < Param->U_final ; u++ ) {
+< fprintf(stderr, "U %d/%d\n", u, Param->U_final );
+< 			for ( t = 0 ; t < Param->T_final ; t++ ) {
+< 				for ( z = 0 ; z < Param->Z_final ; z++ ) {
+< 					for ( y = 0 ; y < Param->Y_final ; y++ ) {
+< // fprintf(stderr, "Y %d/%d\n", y, Param->Y_final );
+< 						READ_5D( fftw_5D_in[c][0][0][0][0][0], fftw_5D_in[c][0][0][0][0][1] ); 
+< 						READ_5D( fftw_5D_in[c][0][0][0][1][0], fftw_5D_in[c][0][0][0][1][1] ); 
+< 					}
+< #if (1)
+< 					for ( y = 0 ; y < Param->Y_final ; y++ ) {
+< 						READ_5D( fftw_5D_in[c][0][0][1][0][0], fftw_5D_in[c][0][0][1][0][1] ); 
+< 						READ_5D( fftw_5D_in[c][0][0][1][1][0], fftw_5D_in[c][0][0][1][1][1] ); 
+< 					}
+< 				}
+< 				for ( z = 0 ; z < Param->Z_final ; z++ ) {
+< 					for ( y = 0 ; y < Param->Y_final ; y++ ) {
+< 						READ_5D( fftw_5D_in[c][0][1][0][0][0], fftw_5D_in[c][0][1][0][0][1] ); 
+< 						READ_5D( fftw_5D_in[c][0][1][0][1][0], fftw_5D_in[c][0][1][0][1][1] ); 
+< 					}
+< 					for ( y = 0 ; y < Param->Y_final ; y++ ) {
+< 						READ_5D( fftw_5D_in[c][0][1][1][0][0], fftw_5D_in[c][0][1][1][0][1] ); 
+< 						READ_5D( fftw_5D_in[c][0][1][1][1][0], fftw_5D_in[c][0][1][1][1][1] ); 
+< 					}
+< 				}
+< 			}
+< 			for ( t = 0 ; t < Param->T_final ; t++ ) {
+< 				for ( z = 0 ; z < Param->Z_final ; z++ ) {
+< 					for ( y = 0 ; y < Param->Y_final ; y++ ) {
+< 						READ_5D( fftw_5D_in[c][1][0][0][0][0], fftw_5D_in[c][1][0][0][0][1] ); 
+< 						READ_5D( fftw_5D_in[c][1][0][0][1][0], fftw_5D_in[c][1][0][0][1][1] ); 
+< 					}
+< 					for ( y = 0 ; y < Param->Y_final ; y++ ) {
+< 						READ_5D( fftw_5D_in[c][1][0][1][0][0], fftw_5D_in[c][1][0][1][0][1] ); 
+< 						READ_5D( fftw_5D_in[c][1][0][1][1][0], fftw_5D_in[c][1][0][1][1][1] ); 
+< 					}
+< 				}
+< 				for ( z = 0 ; z < Param->Z_final ; z++ ) {
+< 					for ( y = 0 ; y < Param->Y_final ; y++ ) {
+< 						READ_5D( fftw_5D_in[c][1][1][0][0][0], fftw_5D_in[c][1][1][0][0][1] ); 
+< 						READ_5D( fftw_5D_in[c][1][1][0][1][0], fftw_5D_in[c][1][1][0][1][1] ); 
+< 					}
+< 					for ( y = 0 ; y < Param->Y_final ; y++ ) {
+< 						READ_5D( fftw_5D_in[c][1][1][1][0][0], fftw_5D_in[c][1][1][1][0][1] ); 
+< 
+< 						READ_5D( fftw_5D_in[c][1][1][1][1][0], fftw_5D_in[c][1][1][1][1][1] ); 
+< 					}
+< #endif
+< 				}
+< 			} }
+< 
+< 		} break;
+< 	}
+< fprintf( stderr, "readPipe exiting \n" );;
+< 
+306a201
+> 

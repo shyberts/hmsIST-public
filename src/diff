@@ -1,0 +1,406 @@
+2d1
+< 
+3a3
+> #include "writephf.h"
+5c5
+< void	writePhf( FILE *out_fp, void* data_out, param_t* Param, arg_t arg, sampling_t* Sampling)
+---
+> void	writePhf( FILE *out_fp, void* data_out, param_t* Param, arg_t arg, int coord_choice, sampling_t* Sampling)
+8c8
+< 	int	x, y, z, t, u;
+---
+> 	int	x, y, z, t;
+11d10
+< fprintf( stderr, "writePhf #1\n" );
+19a19
+> fprintf( stderr, "writePhf #1\n" );
+69c69
+< 				int 	c = coord2( 0, 0, y, 0, Param );
+---
+> 				long 	c =  coord_choice == 1 ? coord2( 0, 0, y, 0, Param ) : coord2( 0, 0, y, 0, Param );
+77c77
+< 				int 	c = coord2( 0, 0, 0, x, Param );
+---
+> 				long 	c =  coord_choice == 1 ? coord2( 0, 0, 0, x, Param ) : coord2( 0, 0, 0, x, Param );
+105,106c105
+< 						int c = coord2( 0, 0, y, x, Param );
+< 
+---
+> 						long 	c =  coord_choice == 1 ? coord2( 0, 0, y, x, Param ) : coord2( 0, 0, y, x, Param );
+125,127c124,127
+< 			for ( y = 0 ; y < Param->Y_final ; y++ ) {
+< 				for ( z = 0 ; z < Param->Z_final ; z++ ) {
+< 					int 	c = coord2( 0, z, y, 0, Param );
+---
+> #if(0)
+> 			for ( z = 0 ; z < Param->Z_final ; z++ ) {
+> 				for ( y = 0 ; y < Param->Y_final ; y++ ) {
+> 					long 	c =  coord_choice == 1 ? coord2( 0, z, y, 0, Param ) : coord2( 0, z, y, 0, Param );
+139,141c139,141
+< 			for ( x = 0 ; x < Param->X_final ; x++ ) {
+< 				for ( z = 0 ; z < Param->Z_final ; z++ ) {
+< 					int 	c = coord2( 0, z, 0, x, Param );
+---
+> 			for ( z = 0 ; z < Param->Z_final ; z++ ) {
+> 				for ( x = 0 ; x < Param->X_final ; x++ ) {
+> 					long 	c =  coord_choice == 1 ? coord2( 0, z, 0, x, Param ) : coord2( 0, z, 0, x, Param );
+155c155
+< 					int 	c = coord2( 0, 0, y, x, Param );
+---
+> 					long 	c =  coord_choice == 1 ? coord2( 0, 0, y, x, Param ) : coord2( 0, 0, y, x, Param );
+165a166
+> #endif
+189d189
+< fprintf( stderr, "At writeout\n");
+193c193
+< 							int c = coord2( 0, z, y, x, Param );
+---
+> 					long 	c =  coord_choice == 1 ? coord2( 0, z, y, x, Param ) : coord2( 0, z, z, x, Param );
+195,202c195,202
+< 							oct[0] = arg.def * fftw_3D_out[c][0][0][0];
+< 							oct[1] = arg.def * fftw_3D_out[c][0][0][1];
+< 							oct[2] = arg.def * fftw_3D_out[c][0][1][0];
+< 							oct[3] = arg.def * fftw_3D_out[c][0][1][1];
+< 							oct[4] = arg.def * fftw_3D_out[c][1][0][0];
+< 							oct[5] = arg.def * fftw_3D_out[c][1][0][1];
+< 							oct[6] = arg.def * fftw_3D_out[c][1][1][0];
+< 							oct[7] = arg.def * fftw_3D_out[c][1][1][1];
+---
+> 					oct[0] = arg.def * fftw_3D_out[c][0][0][0];
+> 					oct[1] = arg.def * fftw_3D_out[c][0][0][1];
+> 					oct[2] = arg.def * fftw_3D_out[c][0][1][0];
+> 					oct[3] = arg.def * fftw_3D_out[c][0][1][1];
+> 					oct[4] = arg.def * fftw_3D_out[c][1][0][0];
+> 					oct[5] = arg.def * fftw_3D_out[c][1][0][1];
+> 					oct[6] = arg.def * fftw_3D_out[c][1][1][0];
+> 					oct[7] = arg.def * fftw_3D_out[c][1][1][1];
+204d203
+< fprintf( stderr, "Writeing\n");
+219a219
+> #if(0)
+223c223
+< 						int 	c = coord2( t, z, y, 0, Param );
+---
+> 					long 	c =  coord_choice == 1 ? coord2( 0, z, y, x, Param ) : coord2( 0, z, z, x, Param );
+239c239
+< 						int 	c = coord2( t, z, 0, x, Param );
+---
+> 					long 	c =  coord_choice == 1 ? coord2( 0, z, y, x, Param ) : coord2( 0, z, z, x, Param );
+255c255
+< 						int 	c = coord2( t, 0, y, x, Param );
+---
+> 					long 	c =  coord_choice == 1 ? coord2( 0, z, y, x, Param ) : coord2( 0, z, z, x, Param );
+271c271
+< 						int 	c = coord2( 0, z, y, x, Param );
+---
+> 					long 	c =  coord_choice == 1 ? coord2( 0, z, y, x, Param ) : coord2( 0, z, z, x, Param );
+282a283
+> #endif
+287c288
+<                                         int     eq = Sampling->obtained.v[q];
+---
+>                                         long     eq = Sampling->obtained.v[q];
+292,307c293,310
+< 						hex[0] = arg.def * fftw_4D_out[eq][0][0][0][0];
+< 						hex[1] = arg.def * fftw_4D_out[eq][0][0][0][1];
+< 						hex[2] = arg.def * fftw_4D_out[eq][0][0][1][0];
+< 						hex[3] = arg.def * fftw_4D_out[eq][0][0][1][1];
+< 						hex[4] = arg.def * fftw_4D_out[eq][0][1][0][0];
+< 						hex[5] = arg.def * fftw_4D_out[eq][0][1][0][1];
+< 						hex[6] = arg.def * fftw_4D_out[eq][0][1][1][0];
+< 						hex[7] = arg.def * fftw_4D_out[eq][0][1][1][1];
+< 						hex[8] = arg.def * fftw_4D_out[eq][1][0][0][0];
+< 						hex[9] = arg.def * fftw_4D_out[eq][1][0][0][1];
+< 						hex[10] = arg.def * fftw_4D_out[eq][1][0][1][0];
+< 						hex[11] = arg.def * fftw_4D_out[eq][1][0][1][1];
+< 						hex[12] = arg.def * fftw_4D_out[eq][1][1][0][0];
+< 						hex[13] = arg.def * fftw_4D_out[eq][1][1][0][1];
+< 						hex[14] = arg.def * fftw_4D_out[eq][1][1][1][0];
+< 						hex[15] = arg.def * fftw_4D_out[eq][1][1][1][1];
+---
+> 						fprintf( stderr,"c = %ld data_out = %lf\n", eq, fftw_4D_out[eq][0][0][0][0] );
+> 
+> 						hex[0] = (float) fftw_4D_out[eq][0][0][0][0];
+> 						hex[1] = (float) fftw_4D_out[eq][0][0][0][1];
+> 						hex[2] = (float) fftw_4D_out[eq][0][0][1][0];
+> 						hex[3] = (float) fftw_4D_out[eq][0][0][1][1];
+> 						hex[4] = (float) fftw_4D_out[eq][0][1][0][0];
+> 						hex[5] = (float) fftw_4D_out[eq][0][1][0][1];
+> 						hex[6] = (float) fftw_4D_out[eq][0][1][1][0];
+> 						hex[7] = (float) fftw_4D_out[eq][0][1][1][1];
+> 						hex[8] = (float) fftw_4D_out[eq][1][0][0][0];
+> 						hex[9] = (float) fftw_4D_out[eq][1][0][0][1];
+> 						hex[10] = (float) fftw_4D_out[eq][1][0][1][0];
+> 						hex[11] = (float) fftw_4D_out[eq][1][0][1][1];
+> 						hex[12] = (float) fftw_4D_out[eq][1][1][0][0];
+> 						hex[13] = (float) fftw_4D_out[eq][1][1][0][1];
+> 						hex[14] = (float) fftw_4D_out[eq][1][1][1][0];
+> 						hex[15] = (float) fftw_4D_out[eq][1][1][1][1];
+314a318
+> 				int old_c = -1;
+319c323
+< 								int c = coord2( t, z, y, x, Param );
+---
+> 					long 	c =  coord_choice == 1 ? coord2( t, z, y, x, Param ) : coord2( t, z, z, x, Param );
+321c325
+< 								hex[0] = arg.def * fftw_4D_out[c][0][0][0][0];
+---
+> 								hex[0] = arg.def * fftw_4D_out[c][0][0][0][0]; 
+340a345
+> //							for ( x = 0 ; x < Param->X_final ; x++ ) 
+341a347
+> //						for ( y = 0 ; y < Param->Y_final ; y++ )
+342a349
+> //					for ( z = 0 ; z < Param->Z_final ; z++ ) 
+343a351
+> //				for ( t = 0 ; t < Param->T_final ; t++ ) 
+345c353
+< 
+---
+> //			else /* Standard */ 
+347,589c355
+< 
+< #if(0)
+< 		case 5: {
+< 			fftw_b32	*fftw_5D_out = (fftw_b32*) data_out;
+< 
+< 			float	b32[32];
+< 			
+< 		for ( u = 0 ; u < Param->U_final ; u++ ) {
+< 			for ( t = 0 ; t < Param->T_final ; t++ ) {
+< 				for ( z = 0 ; z < Param->Z_final ; z++ ) {
+< 					for ( y = 0 ; y < Param->Y_final ; y++ ) {
+< 						int 	c = coord2_32( u, t, z, y, 0, Param );
+< 						fftw_5D_out[c][0][0][0][0][0] /= arg.X_correct; fftw_5D_out[c][0][0][0][0][1] /= arg.X_correct;
+< 						fftw_5D_out[c][0][0][0][1][0] /= arg.X_correct; fftw_5D_out[c][0][0][0][1][1] /= arg.X_correct;
+< 						fftw_5D_out[c][0][0][1][0][0] /= arg.X_correct; fftw_5D_out[c][0][0][1][0][1] /= arg.X_correct;
+< 						fftw_5D_out[c][0][0][1][1][0] /= arg.X_correct; fftw_5D_out[c][0][0][1][1][1] /= arg.X_correct;
+< 						fftw_5D_out[c][0][1][0][0][0] /= arg.X_correct; fftw_5D_out[c][0][1][0][0][1] /= arg.X_correct;
+< 						fftw_5D_out[c][0][1][0][1][0] /= arg.X_correct; fftw_5D_out[c][0][1][0][1][1] /= arg.X_correct;
+< 						fftw_5D_out[c][0][1][1][0][0] /= arg.X_correct; fftw_5D_out[c][0][1][1][0][1] /= arg.X_correct;
+< 						fftw_5D_out[c][0][1][1][1][0] /= arg.X_correct; fftw_5D_out[c][0][1][1][1][1] /= arg.X_correct;
+< 						fftw_5D_out[c][1][0][0][0][0] /= arg.X_correct; fftw_5D_out[c][1][0][0][0][1] /= arg.X_correct;
+< 						fftw_5D_out[c][1][0][0][1][0] /= arg.X_correct; fftw_5D_out[c][1][0][0][1][1] /= arg.X_correct;
+< 						fftw_5D_out[c][1][0][1][0][0] /= arg.X_correct; fftw_5D_out[c][1][0][1][0][1] /= arg.X_correct;
+< 						fftw_5D_out[c][1][0][1][1][0] /= arg.X_correct; fftw_5D_out[c][1][0][1][1][1] /= arg.X_correct;
+< 						fftw_5D_out[c][1][1][0][0][0] /= arg.X_correct; fftw_5D_out[c][1][1][0][0][1] /= arg.X_correct;
+< 						fftw_5D_out[c][1][1][0][1][0] /= arg.X_correct; fftw_5D_out[c][1][1][0][1][1] /= arg.X_correct;
+< 						fftw_5D_out[c][1][1][1][0][0] /= arg.X_correct; fftw_5D_out[c][1][1][1][0][1] /= arg.X_correct;
+< 						fftw_5D_out[c][1][1][1][1][0] /= arg.X_correct; fftw_5D_out[c][1][1][1][1][1] /= arg.X_correct;
+< 					}
+< 				}
+< 			}
+< 		}
+< 
+< 			
+< 		for ( u = 0 ; u < Param->U_final ; u++ ) {
+< 			for ( t = 0 ; t < Param->T_final ; t++ ) {
+< 				for ( z = 0 ; z < Param->Z_final ; z++ ) {
+< 					for ( x = 0 ; x < Param->X_final ; x++ ) {
+< 						int 	c = coord2_32( u, t, z, 0, x, Param );
+< 						fftw_5D_out[c][0][0][0][0][0] /= arg.Y_correct; fftw_5D_out[c][0][0][0][0][1] /= arg.Y_correct;
+< 						fftw_5D_out[c][0][0][0][1][0] /= arg.Y_correct; fftw_5D_out[c][0][0][0][1][1] /= arg.Y_correct;
+< 						fftw_5D_out[c][0][0][1][0][0] /= arg.Y_correct; fftw_5D_out[c][0][0][1][0][1] /= arg.Y_correct;
+< 						fftw_5D_out[c][0][0][1][1][0] /= arg.Y_correct; fftw_5D_out[c][0][0][1][1][1] /= arg.Y_correct;
+< 						fftw_5D_out[c][0][1][0][0][0] /= arg.Y_correct; fftw_5D_out[c][0][1][0][0][1] /= arg.Y_correct;
+< 						fftw_5D_out[c][0][1][0][1][0] /= arg.Y_correct; fftw_5D_out[c][0][1][0][1][1] /= arg.Y_correct;
+< 						fftw_5D_out[c][0][1][1][0][0] /= arg.Y_correct; fftw_5D_out[c][0][1][1][0][1] /= arg.Y_correct;
+< 						fftw_5D_out[c][0][1][1][1][0] /= arg.Y_correct; fftw_5D_out[c][0][1][1][1][1] /= arg.Y_correct;
+< 						fftw_5D_out[c][1][0][0][0][0] /= arg.Y_correct; fftw_5D_out[c][1][0][0][0][1] /= arg.Y_correct;
+< 						fftw_5D_out[c][1][0][0][1][0] /= arg.Y_correct; fftw_5D_out[c][1][0][0][1][1] /= arg.Y_correct;
+< 						fftw_5D_out[c][1][0][1][0][0] /= arg.Y_correct; fftw_5D_out[c][1][0][1][0][1] /= arg.Y_correct;
+< 						fftw_5D_out[c][1][0][1][1][0] /= arg.Y_correct; fftw_5D_out[c][1][0][1][1][1] /= arg.Y_correct;
+< 						fftw_5D_out[c][1][1][0][0][0] /= arg.Y_correct; fftw_5D_out[c][1][1][0][0][1] /= arg.Y_correct;
+< 						fftw_5D_out[c][1][1][0][1][0] /= arg.Y_correct; fftw_5D_out[c][1][1][0][1][1] /= arg.Y_correct;
+< 						fftw_5D_out[c][1][1][1][0][0] /= arg.Y_correct; fftw_5D_out[c][1][1][1][0][1] /= arg.Y_correct;
+< 						fftw_5D_out[c][1][1][1][1][0] /= arg.Y_correct; fftw_5D_out[c][1][1][1][1][1] /= arg.Y_correct;
+< 					}
+< 				}
+< 			}
+< 		}
+< 			
+< 		for ( u = 0 ; u < Param->U_final ; u++ ) {
+< 			for ( t = 0 ; t < Param->T_final ; t++ ) {
+< 				for ( y = 0 ; y < Param->Y_final ; y++ ) {
+< 					for ( x = 0 ; x < Param->X_final ; x++ ) {
+< 						int 	c = coord2_32( u, t, 0, y, x, Param );
+< 						fftw_5D_out[c][0][0][0][0][0] /= arg.Z_correct; fftw_5D_out[c][0][0][0][0][1] /= arg.Z_correct;
+< 						fftw_5D_out[c][0][0][0][1][0] /= arg.Z_correct; fftw_5D_out[c][0][0][0][1][1] /= arg.Z_correct;
+< 						fftw_5D_out[c][0][0][1][0][0] /= arg.Z_correct; fftw_5D_out[c][0][0][1][0][1] /= arg.Z_correct;
+< 						fftw_5D_out[c][0][0][1][1][0] /= arg.Z_correct; fftw_5D_out[c][0][0][1][1][1] /= arg.Z_correct;
+< 						fftw_5D_out[c][0][1][0][0][0] /= arg.Z_correct; fftw_5D_out[c][0][1][0][0][1] /= arg.Z_correct;
+< 						fftw_5D_out[c][0][1][0][1][0] /= arg.Z_correct; fftw_5D_out[c][0][1][0][1][1] /= arg.Z_correct;
+< 						fftw_5D_out[c][0][1][1][0][0] /= arg.Z_correct; fftw_5D_out[c][0][1][1][0][1] /= arg.Z_correct;
+< 						fftw_5D_out[c][0][1][1][1][0] /= arg.Z_correct; fftw_5D_out[c][0][1][1][1][1] /= arg.Z_correct;
+< 						fftw_5D_out[c][1][0][0][0][0] /= arg.Z_correct; fftw_5D_out[c][1][0][0][0][1] /= arg.Z_correct;
+< 						fftw_5D_out[c][1][0][0][1][0] /= arg.Z_correct; fftw_5D_out[c][1][0][0][1][1] /= arg.Z_correct;
+< 						fftw_5D_out[c][1][0][1][0][0] /= arg.Z_correct; fftw_5D_out[c][1][0][1][0][1] /= arg.Z_correct;
+< 						fftw_5D_out[c][1][0][1][1][0] /= arg.Z_correct; fftw_5D_out[c][1][0][1][1][1] /= arg.Z_correct;
+< 						fftw_5D_out[c][1][1][0][0][0] /= arg.Z_correct; fftw_5D_out[c][1][1][0][0][1] /= arg.Z_correct;
+< 						fftw_5D_out[c][1][1][0][1][0] /= arg.Z_correct; fftw_5D_out[c][1][1][0][1][1] /= arg.Z_correct;
+< 						fftw_5D_out[c][1][1][1][0][0] /= arg.Z_correct; fftw_5D_out[c][1][1][1][0][1] /= arg.Z_correct;
+< 						fftw_5D_out[c][1][1][1][1][0] /= arg.Z_correct; fftw_5D_out[c][1][1][1][1][1] /= arg.Z_correct;
+< 					}
+< 				}
+< 			}
+< 		}
+< 			
+< 		for ( u = 0 ; u < Param->U_final ; u++ ) {
+< 			for ( z = 0 ; z < Param->Z_final ; z++ ) {
+< 				for ( y = 0 ; y < Param->Y_final ; y++ ) {
+< 					for ( x = 0 ; x < Param->X_final ; x++ ) {
+< 						int 	c = coord2_32( u, 0, z, y, x, Param );
+< 						fftw_5D_out[c][0][0][0][0][0] /= arg.T_correct; fftw_5D_out[c][0][0][0][0][1] /= arg.T_correct;
+< 						fftw_5D_out[c][0][0][0][1][0] /= arg.T_correct; fftw_5D_out[c][0][0][0][1][1] /= arg.T_correct;
+< 						fftw_5D_out[c][0][0][1][0][0] /= arg.T_correct; fftw_5D_out[c][0][0][1][0][1] /= arg.T_correct;
+< 						fftw_5D_out[c][0][0][1][1][0] /= arg.T_correct; fftw_5D_out[c][0][0][1][1][1] /= arg.T_correct;
+< 						fftw_5D_out[c][0][1][0][0][0] /= arg.T_correct; fftw_5D_out[c][0][1][0][0][1] /= arg.T_correct;
+< 						fftw_5D_out[c][0][1][0][1][0] /= arg.T_correct; fftw_5D_out[c][0][1][0][1][1] /= arg.T_correct;
+< 						fftw_5D_out[c][0][1][1][0][0] /= arg.T_correct; fftw_5D_out[c][0][1][1][0][1] /= arg.T_correct;
+< 						fftw_5D_out[c][0][1][1][1][0] /= arg.T_correct; fftw_5D_out[c][0][1][1][1][1] /= arg.T_correct;
+< 						fftw_5D_out[c][1][0][0][0][0] /= arg.T_correct; fftw_5D_out[c][1][0][0][0][1] /= arg.T_correct;
+< 						fftw_5D_out[c][1][0][0][1][0] /= arg.T_correct; fftw_5D_out[c][1][0][0][1][1] /= arg.T_correct;
+< 						fftw_5D_out[c][1][0][1][0][0] /= arg.T_correct; fftw_5D_out[c][1][0][1][0][1] /= arg.T_correct;
+< 						fftw_5D_out[c][1][0][1][1][0] /= arg.T_correct; fftw_5D_out[c][1][0][1][1][1] /= arg.T_correct;
+< 						fftw_5D_out[c][1][1][0][0][0] /= arg.T_correct; fftw_5D_out[c][1][1][0][0][1] /= arg.T_correct;
+< 						fftw_5D_out[c][1][1][0][1][0] /= arg.T_correct; fftw_5D_out[c][1][1][0][1][1] /= arg.T_correct;
+< 						fftw_5D_out[c][1][1][1][0][0] /= arg.T_correct; fftw_5D_out[c][1][1][1][0][1] /= arg.T_correct;
+< 						fftw_5D_out[c][1][1][1][1][0] /= arg.T_correct; fftw_5D_out[c][1][1][1][1][1] /= arg.T_correct;
+< 					}
+< 				}
+< 			}
+< 		}
+< 			
+< 		for ( t = 0 ; t < Param->T_final ; t++ ) {
+< 			for ( z = 0 ; z < Param->Z_final ; z++ ) {
+< 				for ( y = 0 ; y < Param->Y_final ; y++ ) {
+< 					for ( x = 0 ; x < Param->X_final ; x++ ) {
+< 						int 	c = coord2_32( 0, t, z, y, x, Param );
+< 						fftw_5D_out[c][0][0][0][0][0] /= arg.U_correct; fftw_5D_out[c][0][0][0][0][1] /= arg.U_correct;
+< 						fftw_5D_out[c][0][0][0][1][0] /= arg.U_correct; fftw_5D_out[c][0][0][0][1][1] /= arg.U_correct;
+< 						fftw_5D_out[c][0][0][1][0][0] /= arg.U_correct; fftw_5D_out[c][0][0][1][0][1] /= arg.U_correct;
+< 						fftw_5D_out[c][0][0][1][1][0] /= arg.U_correct; fftw_5D_out[c][0][0][1][1][1] /= arg.U_correct;
+< 						fftw_5D_out[c][0][1][0][0][0] /= arg.U_correct; fftw_5D_out[c][0][1][0][0][1] /= arg.U_correct;
+< 						fftw_5D_out[c][0][1][0][1][0] /= arg.U_correct; fftw_5D_out[c][0][1][0][1][1] /= arg.U_correct;
+< 						fftw_5D_out[c][0][1][1][0][0] /= arg.U_correct; fftw_5D_out[c][0][1][1][0][1] /= arg.U_correct;
+< 						fftw_5D_out[c][0][1][1][1][0] /= arg.U_correct; fftw_5D_out[c][0][1][1][1][1] /= arg.U_correct;
+< 						fftw_5D_out[c][1][0][0][0][0] /= arg.U_correct; fftw_5D_out[c][1][0][0][0][1] /= arg.U_correct;
+< 						fftw_5D_out[c][1][0][0][1][0] /= arg.U_correct; fftw_5D_out[c][1][0][0][1][1] /= arg.U_correct;
+< 						fftw_5D_out[c][1][0][1][0][0] /= arg.U_correct; fftw_5D_out[c][1][0][1][0][1] /= arg.U_correct;
+< 						fftw_5D_out[c][1][0][1][1][0] /= arg.U_correct; fftw_5D_out[c][1][0][1][1][1] /= arg.U_correct;
+< 						fftw_5D_out[c][1][1][0][0][0] /= arg.U_correct; fftw_5D_out[c][1][1][0][0][1] /= arg.U_correct;
+< 						fftw_5D_out[c][1][1][0][1][0] /= arg.U_correct; fftw_5D_out[c][1][1][0][1][1] /= arg.U_correct;
+< 						fftw_5D_out[c][1][1][1][0][0] /= arg.U_correct; fftw_5D_out[c][1][1][1][0][1] /= arg.U_correct;
+< 						fftw_5D_out[c][1][1][1][1][0] /= arg.U_correct; fftw_5D_out[c][1][1][1][1][1] /= arg.U_correct;
+< 					}
+< 				}
+< 			}
+< 		}
+< 
+< 
+<                         if ( Sampling ) {
+< 			       for ( q = 0 ; q <Sampling->obtained.n ; q++ ) {
+<                                         int     eq = Sampling->obtained.v[q];
+<                                         if ( nr < Sampling->reject.n && Sampling->reject.v[nr] == q ) {
+<                                                 nr += 1;
+<                                         }
+<                                         else {
+< 						b32[0] = arg.def * fftw_5D_out[eq][0][0][0][0][0];
+< 						b32[1] = arg.def * fftw_5D_out[eq][0][0][0][0][1];
+< 						b32[2] = arg.def * fftw_5D_out[eq][0][0][0][1][0];
+< 						b32[3] = arg.def * fftw_5D_out[eq][0][0][0][1][1];
+< 						b32[4] = arg.def * fftw_5D_out[eq][0][0][1][0][0];
+< 						b32[5] = arg.def * fftw_5D_out[eq][0][0][1][0][1];
+< 						b32[6] = arg.def * fftw_5D_out[eq][0][0][1][1][0];
+< 						b32[7] = arg.def * fftw_5D_out[eq][0][0][1][1][1];
+< 
+< 						b32[8] = arg.def * fftw_5D_out[eq][0][1][0][0][0];
+< 						b32[9] = arg.def * fftw_5D_out[eq][0][1][0][0][1];
+< 						b32[10] = arg.def * fftw_5D_out[eq][0][1][0][1][0];
+< 						b32[11] = arg.def * fftw_5D_out[eq][0][1][0][1][1];
+< 						b32[12] = arg.def * fftw_5D_out[eq][0][1][1][0][0];
+< 						b32[13] = arg.def * fftw_5D_out[eq][0][1][1][0][1];
+< 						b32[14] = arg.def * fftw_5D_out[eq][0][1][1][1][0];
+< 						b32[15] = arg.def * fftw_5D_out[eq][0][1][1][1][1];
+< 
+< 						b32[16] = arg.def * fftw_5D_out[eq][1][0][0][0][0];
+< 						b32[17] = arg.def * fftw_5D_out[eq][1][0][0][0][1];
+< 						b32[18] = arg.def * fftw_5D_out[eq][1][0][0][1][0];
+< 						b32[19] = arg.def * fftw_5D_out[eq][1][0][0][1][1];
+< 						b32[20] = arg.def * fftw_5D_out[eq][1][0][1][0][0];
+< 						b32[21] = arg.def * fftw_5D_out[eq][1][0][1][0][1];
+< 						b32[22] = arg.def * fftw_5D_out[eq][1][0][1][1][0];
+< 						b32[23] = arg.def * fftw_5D_out[eq][1][0][1][1][1];
+< 
+< 						b32[24] = arg.def * fftw_5D_out[eq][1][1][0][0][0];
+< 						b32[25] = arg.def * fftw_5D_out[eq][1][1][0][0][1];
+< 						b32[26] = arg.def * fftw_5D_out[eq][1][1][0][1][0];
+< 						b32[27] = arg.def * fftw_5D_out[eq][1][1][0][1][1];
+< 						b32[28] = arg.def * fftw_5D_out[eq][1][1][1][0][0];
+< 						b32[29] = arg.def * fftw_5D_out[eq][1][1][1][0][1];
+< 						b32[30] = arg.def * fftw_5D_out[eq][1][1][1][1][0];
+< 						b32[31] = arg.def * fftw_5D_out[eq][1][1][1][1][1];
+< 
+<                                                 n = fwrite( b32, sizeof( float ), 32, out_fp );
+<                                                 if ( n != 32 ) fprintf( stderr, "output error!\n" );
+<                                		}
+<                         	}
+< 			}
+< 			else /* Standard */ {
+< 			for ( u = 0 ; u < Param->U_final ; u++ ) {
+< 				for ( t = 0 ; t < Param->T_final ; t++ ) {
+< 					for ( z = 0 ; z < Param->Z_final ; z++ ) {
+< 						for ( y = 0 ; y < Param->Y_final ; y++ ) {
+< 							for ( x = 0 ; x < Param->X_final ; x++ ) {
+< 								int eq = coord2_32( u, t, z, y, x, Param );
+< 
+< 						b32[0] = arg.def * fftw_5D_out[eq][0][0][0][0][0];
+< 						b32[1] = arg.def * fftw_5D_out[eq][0][0][0][0][1];
+< 						b32[2] = arg.def * fftw_5D_out[eq][0][0][0][1][0];
+< 						b32[3] = arg.def * fftw_5D_out[eq][0][0][0][1][1];
+< 						b32[4] = arg.def * fftw_5D_out[eq][0][0][1][0][0];
+< 						b32[5] = arg.def * fftw_5D_out[eq][0][0][1][0][1];
+< 						b32[6] = arg.def * fftw_5D_out[eq][0][0][1][1][0];
+< 						b32[7] = arg.def * fftw_5D_out[eq][0][0][1][1][1];
+< 
+< 						b32[8] = arg.def * fftw_5D_out[eq][0][1][0][0][0];
+< 						b32[9] = arg.def * fftw_5D_out[eq][0][1][0][0][1];
+< 						b32[10] = arg.def * fftw_5D_out[eq][0][1][0][1][0];
+< 						b32[11] = arg.def * fftw_5D_out[eq][0][1][0][1][1];
+< 						b32[12] = arg.def * fftw_5D_out[eq][0][1][1][0][0];
+< 						b32[13] = arg.def * fftw_5D_out[eq][0][1][1][0][1];
+< 						b32[14] = arg.def * fftw_5D_out[eq][0][1][1][1][0];
+< 						b32[15] = arg.def * fftw_5D_out[eq][0][1][1][1][1];
+< 
+< 						b32[16] = arg.def * fftw_5D_out[eq][1][0][0][0][0];
+< 						b32[17] = arg.def * fftw_5D_out[eq][1][0][0][0][1];
+< 						b32[18] = arg.def * fftw_5D_out[eq][1][0][0][1][0];
+< 						b32[19] = arg.def * fftw_5D_out[eq][1][0][0][1][1];
+< 						b32[20] = arg.def * fftw_5D_out[eq][1][0][1][0][0];
+< 						b32[21] = arg.def * fftw_5D_out[eq][1][0][1][0][1];
+< 						b32[22] = arg.def * fftw_5D_out[eq][1][0][1][1][0];
+< 						b32[23] = arg.def * fftw_5D_out[eq][1][0][1][1][1];
+< 
+< 						b32[24] = arg.def * fftw_5D_out[eq][1][1][0][0][0];
+< 						b32[25] = arg.def * fftw_5D_out[eq][1][1][0][0][1];
+< 						b32[26] = arg.def * fftw_5D_out[eq][1][1][0][1][0];
+< 						b32[27] = arg.def * fftw_5D_out[eq][1][1][0][1][1];
+< 						b32[28] = arg.def * fftw_5D_out[eq][1][1][1][0][0];
+< 						b32[29] = arg.def * fftw_5D_out[eq][1][1][1][0][1];
+< 						b32[30] = arg.def * fftw_5D_out[eq][1][1][1][1][0];
+< 						b32[31] = arg.def * fftw_5D_out[eq][1][1][1][1][1];
+< 
+<                                                 n = fwrite( b32, sizeof( float ), 32, out_fp );
+<                                                 if ( n != 32 ) fprintf( stderr, "output error!\n" );
+< 		
+< 								} // x
+< 							} // y
+< 						} // z
+< 					} // t
+< 				} // u
+< 			} // Standatd
+< 
+< 		} break;  // case 5
+< #endif
+---
+> 		fflush( NULL );
